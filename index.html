@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a9e3ed">
+  <title>Pipa Mestre</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: #183c48;
+      background: #e8f5ed;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 18px 34px;
+      background:
+        radial-gradient(ellipse at 12% 4%, #fff8d8 0, transparent 26rem),
+        linear-gradient(160deg, #f8f3dc 0%, #e8f5ed 48%, #cde8dd 100%);
+    }
+
+    .page { width: min(1050px, 100%); margin: 0 auto; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 17px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; width: 46px; height: 46px; place-items: center;
+      border: 2px solid #fff; border-radius: 15px; background: #f5bb55;
+      box-shadow: 0 5px 0 #de9942; transform: rotate(-5deg); font-size: 25px;
+    }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 34px); letter-spacing: -1.5px; }
+    .eyebrow { margin: 0 0 2px; color: #62827e; font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+    .badge { padding: 9px 13px; border: 1px solid #d5e5d6; border-radius: 999px; background: #ffffffa6; color: #668079; font-size: 12px; font-weight: 800; }
+
+    .game-shell {
+      overflow: hidden; border: 5px solid #fff; border-radius: 25px;
+      background: #a9e3ed; box-shadow: 0 20px 55px #3a715123, 0 4px 0 #dcebe0;
+    }
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 17px; background: #fffdf0; }
+    .stats { display: flex; align-items: center; gap: clamp(12px, 3vw, 30px); }
+    .stat-label { display: block; color: #79918a; font-size: 10px; font-weight: 900; letter-spacing: 1.3px; text-transform: uppercase; }
+    .stat-value { display: block; min-width: 47px; margin-top: 2px; color: #1d4953; font-size: 19px; font-weight: 900; }
+    .wind { display: flex; align-items: center; gap: 8px; }
+    .wind-arrow { color: #e6a14a; font-size: 20px; }
+    .wind-meter { width: 68px; height: 7px; overflow: hidden; border-radius: 10px; background: #e5eee2; }
+    .wind-fill { width: 47%; height: 100%; border-radius: inherit; background: #8ebd72; transition: width .2s; }
+    .icon-button {
+      width: 38px; height: 38px; flex: 0 0 auto; border: 1px solid #e7e9d8; border-radius: 12px;
+      background: #fff; color: #54736c; font-size: 16px; cursor: pointer;
+    }
+    .icon-button:hover { background: #f2f6e8; }
+    .stage { position: relative; aspect-ratio: 16 / 9; min-height: 260px; background: #a9e3ed; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .overlay {
+      position: absolute; inset: 0; display: grid; place-items: center; padding: 20px;
+      background: #275b5855; backdrop-filter: blur(3px); transition: opacity .2s;
+    }
+    .overlay[hidden] { display: none; }
+    .card {
+      width: min(370px, 100%); padding: 25px 24px 23px; border: 3px solid #fff; border-radius: 24px;
+      background: #fffdf0; text-align: center; box-shadow: 0 12px 0 #4c7b5b3b;
+    }
+    .card-kite { margin-bottom: 5px; font-size: 38px; }
+    .card h2 { margin: 0 0 8px; color: #214853; font-size: 27px; letter-spacing: -1px; }
+    .card p { margin: 0 0 18px; color: #64817b; font-size: 14px; line-height: 1.5; }
+    .primary {
+      padding: 12px 22px; border: 0; border-radius: 13px; background: #f4b64f; color: #493719;
+      box-shadow: 0 4px 0 #d89438; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer;
+    }
+    .primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #d89438; }
+    .help {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 14px 18px; background: #fffdf0;
+    }
+    .help-copy { color: #69847b; font-size: 12px; line-height: 1.45; }
+    .keys { display: flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+    kbd {
+      display: grid; min-width: 25px; height: 25px; place-items: center; padding: 0 6px;
+      border: 1px solid #dce6d8; border-radius: 7px; background: #fff; box-shadow: 0 2px 0 #dce6d8;
+      color: #53746d; font: 800 11px inherit;
+    }
+    .touch-controls { display: none; gap: 6px; align-items: center; }
+    .touch-controls button {
+      width: 36px; height: 34px; border: 1px solid #dce6d8; border-radius: 9px;
+      background: #fff; color: #52746d; font-size: 17px; font-weight: 900; touch-action: none;
+    }
+    .footer-note { margin: 14px 4px 0; color: #77918a; font-size: 11px; text-align: center; }
+    button:focus-visible { outline: 3px solid #318b82; outline-offset: 3px; }
+
+    @media (max-width: 620px) {
+      body { padding: 17px 10px 24px; }
+      .badge { padding: 8px 10px; font-size: 10px; }
+      .game-shell { border-width: 3px; border-radius: 19px; }
+      .hud { padding: 10px 11px; }
+      .stat-value { font-size: 16px; }
+      .stat-label { font-size: 9px; }
+      .wind-meter { width: 45px; }
+      .stage { min-height: 220px; aspect-ratio: 4 / 3; }
+      .help { align-items: flex-start; padding: 12px; }
+      .help-copy { max-width: 190px; }
+      .keys { display: none; }
+      .touch-controls { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topline">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🪁</div>
+        <div><p class="eyebrow">Desafio de verão</p><h1>Pipa Mestre</h1></div>
+      </div>
+      <div class="badge">☀️ &nbsp; Céu de brigadeiro</div>
+    </header>
+
+    <section class="game-shell" aria-label="Jogo Pipa Mestre">
+      <div class="hud">
+        <div class="stats">
+          <div><span class="stat-label">Estrelas</span><span class="stat-value" id="score">0 <small>/ 8</small></span></div>
+          <div><span class="stat-label">Tempo</span><span class="stat-value" id="time">00:00</span></div>
+          <div class="wind"><span class="wind-arrow" aria-hidden="true">➜</span><div><span class="stat-label">Vento</span><div class="wind-meter"><div class="wind-fill" id="windFill"></div></div></div></div>
+        </div>
+        <button class="icon-button" id="soundButton" type="button" aria-label="Ativar ou desativar som" title="Ativar ou desativar som">♫</button>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="game" aria-label="Área de jogo: pilote a pipa e pegue as estrelas"></canvas>
+        <div class="overlay" id="overlay">
+          <div class="card">
+            <div class="card-kite" aria-hidden="true">🪁</div>
+            <h2 id="cardTitle">Bora empinar?</h2>
+            <p id="cardText">Pilote sua pipa pelo céu, pegue 8 estrelas e fique de olho nas nuvens de chuva!</p>
+            <button class="primary" id="startButton" type="button">Começar a brincadeira</button>
+          </div>
+        </div>
+      </div>
+      <div class="help">
+        <div class="help-copy"><strong>Como jogar:</strong> guie a pipa, junte 8 estrelas e não deixe as nuvens te pegarem.</div>
+        <div class="keys" aria-label="Use as teclas de seta ou W A S D para mover">
+          <kbd>W</kbd><kbd>▲</kbd><kbd>A</kbd><kbd>▼</kbd><kbd>D</kbd>
+        </div>
+        <div class="touch-controls" aria-label="Controles para toque">
+          <button type="button" data-dir="up" aria-label="Subir">↑</button>
+          <button type="button" data-dir="left" aria-label="Mover para a esquerda">←</button>
+          <button type="button" data-dir="down" aria-label="Descer">↓</button>
+          <button type="button" data-dir="right" aria-label="Mover para a direita">→</button>
+        </div>
+      </div>
+    </section>
+    <p class="footer-note">Feito para jogar de boa — no teclado ou no celular. 🌿</p>
+  </main>
+
+  <script>
+    (() => {
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const stage = document.querySelector("#stage");
+      const overlay = document.querySelector("#overlay");
+      const startButton = document.querySelector("#startButton");
+      const scoreLabel = document.querySelector("#score");
+      const timeLabel = document.querySelector("#time");
+      const windFill = document.querySelector("#windFill");
+      const soundButton = document.querySelector("#soundButton");
+
+      const W = 960;
+      const H = 540;
+      const keys = new Set();
+      const heldTouches = new Set();
+      const kite = { x: 185, y: 210, vx: 0, vy: 0 };
+      let stars = [];
+      let clouds = [];
+      let particles = [];
+      let state = "ready";
+      let score = 0;
+      let elapsed = 0;
+      let lastTime = 0;
+      let wind = 0;
+      let soundOn = false;
+      let audio;
+      let best = 0;
+
+      try { best = Number(localStorage.getItem("pipa-mestre-best")) || 0; } catch {}
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+        if (state !== "playing") draw();
+      }
+
+      function reset() {
+        kite.x = 185; kite.y = 210; kite.vx = 0; kite.vy = 0;
+        score = 0; elapsed = 0; wind = 0;
+        stars = [];
+        clouds = [];
+        particles = [];
+        for (let i = 0; i < 8; i++) {
+          stars.push({ x: 360 + (i % 4) * 145 + Math.random() * 45, y: 95 + Math.floor(i / 4) * 190 + Math.random() * 90, r: 12, phase: Math.random() * 7 });
+        }
+        for (let i = 0; i < 4; i++) {
+          clouds.push({ x: 450 + i * 230, y: 120 + Math.random() * 280, speed: 20 + Math.random() * 18, phase: Math.random() * 6 });
+        }
+        updateHud();
+      }
+
+      function updateHud() {
+        scoreLabel.innerHTML = `${score} <small>/ 8</small>`;
+        const seconds = Math.floor(elapsed);
+        timeLabel.textContent = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+        windFill.style.width = `${35 + Math.abs(wind) * 35}%`;
+      }
+
+      function startGame() {
+        reset();
+        state = "playing";
+        overlay.hidden = true;
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      function finish(won) {
+        state = won ? "won" : "lost";
+        overlay.hidden = false;
+        document.querySelector("#cardTitle").textContent = won ? "Você é mestre!" : "A pipa caiu!";
+        document.querySelector("#cardText").textContent = won
+          ? `Mandou bem! Você pegou todas as estrelas em ${timeLabel.textContent}. Bora mais uma?`
+          : `Você pegou ${score} de 8 estrelas. Respira, sente o vento e tenta de novo!`;
+        startButton.textContent = "Jogar de novo";
+        if (score > best) {
+          best = score;
+          try { localStorage.setItem("pipa-mestre-best", String(best)); } catch {}
+        }
+        draw();
+      }
+
+      function loop(now) {
+        if (state !== "playing") return;
+        const dt = Math.min((now - lastTime) / 1000, 0.035);
+        lastTime = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      function update(dt) {
+        elapsed += dt;
+        wind = Math.sin(elapsed * 0.65) * 0.65 + Math.sin(elapsed * 1.8) * 0.2;
+        let ax = wind * 125;
+        let ay = 0;
+        if (keys.has("ArrowLeft") || keys.has("a") || keys.has("A") || heldTouches.has("left")) ax -= 300;
+        if (keys.has("ArrowRight") || keys.has("d") || keys.has("D") || heldTouches.has("right")) ax += 300;
+        if (keys.has("ArrowUp") || keys.has("w") || keys.has("W") || heldTouches.has("up")) ay -= 310;
+        if (keys.has("ArrowDown") || keys.has("s") || keys.has("S") || heldTouches.has("down")) ay += 310;
+        kite.vx += ax * dt;
+        kite.vy += ay * dt;
+        kite.vx *= Math.pow(0.94, dt * 60);
+        kite.vy *= Math.pow(0.94, dt * 60);
+        kite.x += kite.vx * dt;
+        kite.y += kite.vy * dt;
+        kite.x = Math.max(34, Math.min(W - 34, kite.x));
+        kite.y = Math.max(42, Math.min(430, kite.y));
+
+        for (const cloud of clouds) {
+          cloud.x -= cloud.speed * dt;
+          cloud.y += Math.sin(elapsed * 1.1 + cloud.phase) * 9 * dt;
+          if (cloud.x < -90) { cloud.x = W + 100; cloud.y = 90 + Math.random() * 300; }
+          if (Math.hypot(kite.x - cloud.x, kite.y - cloud.y) < 53) {
+            finish(false);
+            return;
+          }
+        }
+
+        stars = stars.filter(star => {
+          if (Math.hypot(kite.x - star.x, kite.y - star.y) < 30) {
+            score++;
+            burst(star.x, star.y);
+            playTone(680, 0.09);
+            if (score >= 8) { updateHud(); finish(true); return false; }
+            return false;
+          }
+          return true;
+        });
+
+        for (const particle of particles) {
+          particle.x += particle.vx * dt;
+          particle.y += particle.vy * dt;
+          particle.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+        updateHud();
+      }
+
+      function burst(x, y) {
+        for (let i = 0; i < 12; i++) {
+          const angle = Math.PI * 2 * i / 12;
+          particles.push({ x, y, vx: Math.cos(angle) * 90, vy: Math.sin(angle) * 90, life: 0.55 });
+        }
+      }
+
+      function playTone(frequency, duration) {
+        if (!soundOn) return;
+        try {
+          audio ||= new AudioContext();
+          const oscillator = audio.createOscillator();
+          const gain = audio.createGain();
+          oscillator.frequency.value = frequency;
+          oscillator.type = "sine";
+          gain.gain.setValueAtTime(0.07, audio.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+          oscillator.connect(gain); gain.connect(audio.destination);
+          oscillator.start(); oscillator.stop(audio.currentTime + duration);
+        } catch (error) {
+          console.warn("Não foi possível reproduzir o som.", error);
+        }
+      }
+
+      function cloudShape(x, y, scale = 1, color = "#fffdf2") {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.ellipse(x - 23 * scale, y + 4 * scale, 24 * scale, 14 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x, y - 4 * scale, 23 * scale, 19 * scale, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + 24 * scale, y + 5 * scale, 22 * scale, 13 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawBackground() {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, "#8bd6e8"); sky.addColorStop(0.72, "#d5f0d7"); sky.addColorStop(1, "#f7e9ae");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+        ctx.fillStyle = "#fff0a5";
+        ctx.beginPath(); ctx.arc(790, 94, 37, 0, Math.PI * 2); ctx.fill();
+        for (let i = 0; i < 5; i++) {
+          const x = (i * 237 + 83) % W;
+          cloudShape(x, 65 + (i % 3) * 47, 0.65, "#ffffffb8");
+        }
+
+        ctx.fillStyle = "#9dcf9d";
+        ctx.beginPath(); ctx.moveTo(0, 405); ctx.quadraticCurveTo(180, 335, 360, 405); ctx.quadraticCurveTo(610, 470, 960, 370); ctx.lineTo(960, H); ctx.lineTo(0, H); ctx.fill();
+        ctx.fillStyle = "#78b784"; ctx.fillRect(0, 465, W, 75);
+
+        // Casinhas ao longe e uma árvore dão escala ao céu.
+        for (let i = 0; i < 7; i++) {
+          const x = i * 150 + 18;
+          const base = 466 + (i % 2) * 8;
+          ctx.fillStyle = i % 2 ? "#f8ca83" : "#f6a58e";
+          ctx.fillRect(x, base - 42, 52, 43);
+          ctx.fillStyle = "#a85c53";
+          ctx.beginPath(); ctx.moveTo(x - 7, base - 42); ctx.lineTo(x + 26, base - 66); ctx.lineTo(x + 59, base - 42); ctx.fill();
+          ctx.fillStyle = "#fff0c8"; ctx.fillRect(x + 9, base - 30, 11, 12); ctx.fillRect(x + 32, base - 30, 11, 12);
+          ctx.fillStyle = "#876047"; ctx.fillRect(x + 21, base - 17, 12, 18);
+        }
+        ctx.fillStyle = "#588f62";
+        ctx.fillRect(835, 414, 9, 60);
+        ctx.beginPath(); ctx.arc(839, 400, 29, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(820, 414, 20, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(858, 415, 19, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function drawKite() {
+        const bob = Math.sin(elapsed * 7) * 2;
+        const x = kite.x; const y = kite.y + bob;
+        ctx.save();
+        ctx.strokeStyle = "#f8fff0"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(98, 498); ctx.quadraticCurveTo(128, 340, x, y + 22); ctx.stroke();
+        ctx.translate(x, y);
+        ctx.rotate(Math.max(-0.2, Math.min(0.2, kite.vx / 800)));
+        ctx.fillStyle = "#ed745f";
+        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(23, 0); ctx.lineTo(0, 30); ctx.lineTo(-23, 0); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#f6cb5d";
+        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 30); ctx.lineTo(-23, 0); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#fff8de"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(0, 30); ctx.moveTo(-23, 0); ctx.lineTo(23, 0); ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle = "#fff3c9"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x, y + 28); ctx.quadraticCurveTo(x + 27, y + 60, x + 7, y + 88); ctx.stroke();
+        for (let i = 0; i < 3; i++) {
+          const ty = y + 45 + i * 19;
+          ctx.fillStyle = i % 2 ? "#f4b64f" : "#f28a77";
+          ctx.beginPath(); ctx.moveTo(x + 17, ty); ctx.lineTo(x + 29, ty + 8); ctx.lineTo(x + 16, ty + 15); ctx.closePath(); ctx.fill();
+        }
+      }
+
+      function draw() {
+        drawBackground();
+        for (const cloud of clouds) {
+          cloudShape(cloud.x, cloud.y, 1.2, "#f5f7f0");
+          cloudShape(cloud.x - 3, cloud.y - 4, 1.05, "#8a9e9c");
+          ctx.fillStyle = "#77918e";
+          ctx.beginPath(); ctx.ellipse(cloud.x - 18, cloud.y + 13, 3, 5, 0, 0, Math.PI * 2); ctx.ellipse(cloud.x + 5, cloud.y + 13, 3, 5, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        for (const star of stars) {
+          const pulse = 1 + Math.sin(elapsed * 4 + star.phase) * 0.12;
+          ctx.save(); ctx.translate(star.x, star.y); ctx.scale(pulse, pulse);
+          ctx.fillStyle = "#ffd45c"; ctx.strokeStyle = "#fff8c7"; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 ? 6 : 13;
+            const a = -Math.PI / 2 + i * Math.PI / 5;
+            const px = Math.cos(a) * r; const py = Math.sin(a) * r;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+        for (const p of particles) {
+          ctx.globalAlpha = Math.min(1, p.life * 2);
+          ctx.fillStyle = "#ffcf57";
+          ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        drawKite();
+        if (state === "ready") {
+          ctx.fillStyle = "#fffdf0"; ctx.font = "800 16px Trebuchet MS, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("O vento está te esperando!", W / 2, 345);
+        }
+      }
+
+      document.addEventListener("keydown", event => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
+        keys.add(event.key);
+      });
+      document.addEventListener("keyup", event => keys.delete(event.key));
+      window.addEventListener("blur", () => { keys.clear(); heldTouches.clear(); });
+      window.addEventListener("resize", resize);
+      startButton.addEventListener("click", startGame);
+      soundButton.addEventListener("click", () => {
+        soundOn = !soundOn;
+        soundButton.textContent = soundOn ? "♪" : "♫";
+        soundButton.setAttribute("aria-pressed", String(soundOn));
+        if (soundOn) playTone(520, 0.08);
+      });
+      document.querySelectorAll("[data-dir]").forEach(button => {
+        const direction = button.dataset.dir;
+        button.addEventListener("pointerdown", event => { event.preventDefault(); heldTouches.add(direction); button.setPointerCapture(event.pointerId); });
+        for (const name of ["pointerup", "pointercancel", "lostpointercapture"]) {
+          button.addEventListener(name, () => heldTouches.delete(direction));
+        }
+      });
+
+      reset();
+      resize();
+      draw();
+    })();
+  </script>
+</body>
+</html>
